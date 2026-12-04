@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block judul %}Data Pelanggan{% endblock %}
+{% block isi %}
+<div class="box">
+  <h2 style="margin-top:0">{{ 'Ubah pelanggan ' ~ edit.ID_Pelanggan if edit else 'Tambah pelanggan baru' }}</h2>
+  <form method="post">
+    <input type="hidden" name="aksi" value="{{ 'ubah' if edit else 'tambah' }}">
+    {% if edit %}<input type="hidden" name="ID_Pelanggan" value="{{ edit.ID_Pelanggan }}">{% endif %}
+    <div class="grid">
+      <label class="f">NIK (16 digit)<input name="NIK" required maxlength="16" value="{{ edit.NIK if edit }}"></label>
+      <label class="f">Nama lengkap<input name="Nama_Lengkap" required maxlength="100" value="{{ edit.Nama_Lengkap if edit }}"></label>
+      <label class="f">No. telepon (boleh kosong)<input name="No_Telepon" maxlength="15" value="{{ (edit.No_Telepon or '') if edit }}"></label>
+      <label class="f">Kabupaten domisili<input name="Alamat_Kabupaten" required maxlength="50" value="{{ edit.Alamat_Kabupaten if edit }}"></label>
+    </div>
+    <p>
+      <button>{{ 'Simpan perubahan' if edit else 'Tambah pelanggan' }}</button>
+      {% if edit %}<a class="btn light" href="{{ url_for('pelanggan') }}">Batal</a>{% endif %}
+    </p>
+  </form>
+</div>
+
+<h2>Daftar pelanggan</h2>
+<div class="scroll"><table>
+  <thead><tr><th>ID</th><th>NIK</th><th>Nama</th><th>Telepon</th><th>Kabupaten</th><th>Kendaraan</th><th>Transaksi</th><th>Aksi</th></tr></thead>
+  <tbody>
+  {% for r in data %}
+    <tr>
+      <td>{{ r.ID_Pelanggan }}</td><td>{{ r.NIK }}</td><td>{{ r.Nama_Lengkap }}</td><td>{{ r.No_Telepon or '–' }}</td>
+      <td>{{ r.Alamat_Kabupaten }}</td><td>{{ r.Kendaraan }}</td><td>{{ r.Transaksi }}</td>
+      <td class="actions">
+        <a class="btn light small" href="{{ url_for('pelanggan', edit=r.ID_Pelanggan) }}">Ubah</a>
+        <form method="post" class="inline" onsubmit="return confirm('Hapus pelanggan {{ r.ID_Pelanggan }}?')">
+          <input type="hidden" name="aksi" value="hapus"><input type="hidden" name="ID_Pelanggan" value="{{ r.ID_Pelanggan }}">
+          <button class="danger small">Hapus</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

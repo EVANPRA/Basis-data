@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block judul %}Data Kendaraan{% endblock %}
+{% block isi %}
+<div class="box">
+  <h2 style="margin-top:0">{{ 'Ubah kendaraan ' ~ edit.No_Plat if edit else 'Tambah kendaraan baru' }}</h2>
+  <form method="post">
+    <input type="hidden" name="aksi" value="{{ 'ubah' if edit else 'tambah' }}">
+    <div class="grid">
+      <label class="f">Nomor plat
+        <input name="No_Plat" required maxlength="12" placeholder="DK 1234 AB" value="{{ edit.No_Plat if edit }}" {{ 'readonly' if edit }}></label>
+      <label class="f">Jenis
+        <select name="Jenis_Kendaraan">
+          {% for j in ['Mobil', 'Motor'] %}<option {{ 'selected' if edit and edit.Jenis_Kendaraan == j }}>{{ j }}</option>{% endfor %}
+        </select></label>
+      <label class="f">Kapasitas mesin (cc)<input name="Kapasitas_CC" type="number" min="1" required value="{{ edit.Kapasitas_CC if edit }}"></label>
+      <label class="f">Pemilik
+        <select name="ID_Pelanggan">
+          {% for p in pelanggan %}
+            <option value="{{ p.ID_Pelanggan }}" {{ 'selected' if edit and edit.ID_Pelanggan == p.ID_Pelanggan }}>{{ p.ID_Pelanggan }} – {{ p.Nama_Lengkap }}</option>
+          {% endfor %}
+        </select></label>
+    </div>
+    <p>
+      <button>{{ 'Simpan perubahan' if edit else 'Tambah kendaraan' }}</button>
+      {% if edit %}<a class="btn light" href="{{ url_for('kendaraan') }}">Batal</a>{% endif %}
+    </p>
+  </form>
+</div>
+
+<h2>Daftar kendaraan</h2>
+<div class="scroll"><table>
+  <thead><tr><th>No. Plat</th><th>Jenis</th><th>Kapasitas (cc)</th><th>Pemilik</th><th>Aksi</th></tr></thead>
+  <tbody>
+  {% for r in data %}
+    <tr>
+      <td>{{ r.No_Plat }}</td><td>{{ r.Jenis_Kendaraan }}</td><td>{{ r.Kapasitas_CC }}</td><td>{{ r.ID_Pelanggan }} – {{ r.Pemilik }}</td>
+      <td class="actions">
+        <a class="btn light small" href="{{ url_for('kendaraan', edit=r.No_Plat) }}">Ubah</a>
+        <form method="post" class="inline" onsubmit="return confirm('Hapus kendaraan {{ r.No_Plat }}?')">
+          <input type="hidden" name="aksi" value="hapus"><input type="hidden" name="No_Plat" value="{{ r.No_Plat }}">
+          <button class="danger small">Hapus</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

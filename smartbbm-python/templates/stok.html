@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block judul %}Stok SPBU{% endblock %}
+{% block isi %}
+<p class="muted">Status dihitung saat query oleh view v_status_stok: Aman ≥ 1000 L, Menipis 300–999 L, Kritis &lt; 300 L.</p>
+<div class="scroll"><table>
+  <thead><tr><th>ID Stok</th><th>SPBU</th><th>Bensin</th><th>Stok (L)</th><th>Status</th><th>Isi ulang</th></tr></thead>
+  <tbody>
+  {% for r in data %}
+    <tr>
+      <td>{{ r.ID_Stok }}</td><td>{{ r.ID_SPBU }} – {{ r.Nama_SPBU }}</td><td>{{ r.Nama_Bensin }}</td>
+      <td>{{ r.Stok_Tersedia_Liter|liter }}</td><td><span class="badge {{ r.Status_Stok }}">{{ r.Status_Stok }}</span></td>
+      <td><form method="post" class="inline">
+        <input type="hidden" name="ID_Stok" value="{{ r.ID_Stok }}">
+        <input name="tambah" size="6" placeholder="liter"> <button class="small">Tambah</button>
+      </form></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

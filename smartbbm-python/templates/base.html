@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ self.judul() }} · SmartBBM</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="top">
+  <div class="brand">SmartBBM <span>Pencatatan Transaksi BBM · Python Flask</span></div>
+  <nav>
+    {% for ep, label in [('dasbor','Dasbor'),('transaksi','Transaksi'),('pelanggan','Pelanggan'),('kendaraan','Kendaraan'),('stok','Stok SPBU'),('laporan','Laporan')] %}
+      <a href="{{ url_for(ep) }}" class="{{ 'on' if request.endpoint == ep or (ep == 'transaksi' and request.endpoint == 'nota') }}">{{ label }}</a>
+    {% endfor %}
+  </nav>
+  <form method="get" action="{{ url_for('ganti_staff') }}" class="staff">
+    <label>Staff bertugas
+      <select name="id" onchange="this.form.submit()">
+        {% for s in daftar_staff %}
+          <option value="{{ s.ID_Staff }}" {{ 'selected' if s.ID_Staff == staff_aktif }}>{{ s.ID_Staff }} – {{ s.Nama_Staff }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </form>
+</header>
+<div class="status {{ 'ok' if koneksi_ok else 'err' }}">{{ koneksi }}</div>
+<main>
+<h1>{% block judul %}{% endblock %}</h1>
+{% for kategori, pesan in get_flashed_messages(with_categories=true) %}
+  <div class="msg {{ kategori }}">{{ pesan }}</div>
+{% endfor %}
+{% block isi %}{% endblock %}
+</main>
+<footer>SmartBBM · Proyek Basis Data · Kadek Ogi Dwipayana &amp; I Kadek Evan Pradiptha</footer>
+</body>
+</html>

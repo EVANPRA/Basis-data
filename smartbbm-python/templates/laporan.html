@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block judul %}Laporan Analitis{% endblock %}
+{% block isi %}
+<form method="get" class="box">
+  <div class="grid">
+    <label class="f">Pilih laporan
+      <select name="q" onchange="this.form.submit()">
+        {% for k, l in laporan.items() %}<option value="{{ k }}" {{ 'selected' if k == pilih }}>{{ k }} · {{ l[0] }}</option>{% endfor %}
+      </select></label>
+    {% if pilih == 'F3' %}
+      <label class="f">Tanggal<input type="date" name="tgl" value="{{ tgl }}" onchange="this.form.submit()"></label>
+    {% endif %}
+  </div>
+</form>
+<h2>{{ pilih }} · {{ judul }}</h2>
+{% if data %}
+<div class="scroll"><table>
+  <thead><tr>{% for k in data[0].keys() %}<th>{{ k.replace('_', ' ') }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for r in data %}
+    <tr>{% for k, v in r.items() %}
+      <td>{% if k == 'Status_Stok' %}<span class="badge {{ v }}">{{ v }}</span>
+          {% elif k in kolom_rupiah %}{{ v|rp }}
+          {% else %}{{ 'NULL' if v is none else v }}{% endif %}</td>
+    {% endfor %}</tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}<p class="muted">Tidak ada data.</p>{% endif %}
+<details style="margin-top:14px"><summary>Lihat query SQL</summary><pre class="box" style="white-space:pre-wrap">{{ sql }}</pre></details>
+{% endblock %}

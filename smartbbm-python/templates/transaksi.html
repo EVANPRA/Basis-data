@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block judul %}Transaksi Pembelian BBM{% endblock %}
+{% block isi %}
+<div class="box">
+  <h2 style="margin-top:0">Transaksi baru <span class="muted" style="font-size:13px">(dicatat oleh staff bertugas: {{ staff_aktif }})</span></h2>
+  <form method="post">
+    <input type="hidden" name="aksi" value="baru">
+    <div class="grid">
+      <label class="f">Pelanggan
+        <select name="ID_Pelanggan" id="pel" required onchange="saringKendaraan()">
+          {% for p in pelanggan %}<option value="{{ p.ID_Pelanggan }}">{{ p.ID_Pelanggan }} – {{ p.Nama_Lengkap }}</option>{% endfor %}
+        </select></label>
+      <label class="f">SPBU
+        <select name="ID_SPBU" required>
+          {% for s in spbu %}<option value="{{ s.ID_SPBU }}">{{ s.ID_SPBU }} – {{ s.Nama_SPBU }}</option>{% endfor %}
+        </select></label>
+    </div>
+    <table style="margin-top:12px">
+      <thead><tr><th>#</th><th>Kendaraan (milik pelanggan)</th><th>Jenis bensin</th><th>Liter</th></tr></thead>
+      <tbody>
+      {% for i in range(3) %}
+        <tr><td>{{ i + 1 }}</td>
+          <td><select name="No_Plat" class="plat">
+                <option value="">– pilih –</option>
+                {% for k in kendaraan %}<option value="{{ k.No_Plat }}" data-owner="{{ k.ID_Pelanggan }}">{{ k.No_Plat }} ({{ k.Jenis_Kendaraan }})</option>{% endfor %}
+              </select></td>
+          <td><select name="ID_Bensin">
+                {% for b in bensin %}<option value="{{ b.ID_Bensin }}">{{ b.Nama_Bensin }} – {{ b.Harga|rp }}/L, kuota {{ b.Kuota_Harian_Maks_Liter }} L/hari</option>{% endfor %}
+              </select></td>
+          <td><input name="Qty_Liter" size="6" placeholder="0"></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <p><button>Simpan transaksi</button>
+       <span class="muted">Harga, subtotal, total, kuota harian, dan stok diperiksa oleh trigger database.</span></p>
+  </form>
+</div>
+<script>
+// Hanya tampilkan kendaraan milik pelanggan yang dipilih
+function saringKendaraan() {
+  const pel = document.getElementById('pel').value;
+  document.querySelectorAll('select.plat').forEach(sel => {
+    sel.querySelectorAll('option[data-owner]').forEach(o => { o.hidden = o.dataset.owner !== pel; });
+    if (sel.selectedOptions[0] && sel.selectedOptions[0].hidden) sel.value = '';
+  });
+}
+saringKendaraan();
+</script>
+
+<h2>Daftar transaksi</h2>
+<div class="scroll"><table>
+  <thead><tr><th>No. Nota</th><th>Waktu</th><th>Pelanggan</th><th>SPBU</th><th>Staff</th><th>Status</th><th>Total</th><th>Aksi</th></tr></thead>
+  <tbody>
+  {% for r in daftar %}
+    <tr>
+      <td><a href="{{ url_for('nota', tid=r.ID_Transaksi) }}">{{ r.No_Nota }}</a></td><td>{{ r.Tgl_Transaksi }}</td>
+      <td>{{ r.Pelanggan }}</td><td>{{ r.SPBU }}</td><td>{{ r.Staff }}</td>
+      <td><span class="badge {{ r.Status }}">{{ r.Status }}</span></td><td>{{ r.Total_Harga|rp }}</td>
+      <td class="actions">
+        <a class="btn light small" href="{{ url_for('nota', tid=r.ID_Transaksi) }}">Nota</a>
+        {% if r.Status == 'Process' %}
+          <form method="post" class="inline"><input type="hidden" name="aksi" value="selesai">
+            <input type="hidden" name="ID_Transaksi" value="{{ r.ID_Transaksi }}"><button class="small">Selesaikan</button></form>
+        {% endif %}
+        <form method="post" class="inline" onsubmit="return confirm('Hapus transaksi {{ r.No_Nota }}? Stok akan dikembalikan.')">
+          <input type="hidden" name="aksi" value="hapus"><input type="hidden" name="ID_Transaksi" value="{{ r.ID_Transaksi }}">
+          <button class="danger small">Hapus</button></form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

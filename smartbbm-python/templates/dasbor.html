@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block judul %}Dasbor{% endblock %}
+{% block isi %}
+{% if r %}
+<div class="cards">
+  <div class="card"><div class="n">{{ r.jml_transaksi }}</div><div class="l">Transaksi tercatat</div></div>
+  <div class="card"><div class="n">{{ r.pendapatan|rp }}</div><div class="l">Total pendapatan</div></div>
+  <div class="card"><div class="n">{{ r.liter|liter }} L</div><div class="l">Total liter terjual</div></div>
+  <div class="card"><div class="n">{{ r.pelanggan }}</div><div class="l">Pelanggan terdaftar</div></div>
+  <div class="card"><div class="n">{{ r.process }}</div><div class="l">Transaksi masih Process</div></div>
+  <div class="card"><div class="n">{{ r.kritis }}</div><div class="l">Stok berstatus Kritis</div></div>
+</div>
+{% endif %}
+
+<h2>Stok yang perlu segera diisi ulang</h2>
+<div class="scroll"><table>
+  <thead><tr><th>SPBU</th><th>Nama SPBU</th><th>Bensin</th><th>Stok (L)</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for s in stok %}
+    <tr><td>{{ s.ID_SPBU }}</td><td>{{ s.Nama_SPBU }}</td><td>{{ s.Nama_Bensin }}</td>
+        <td>{{ s.Stok_Tersedia_Liter|liter }}</td><td><span class="badge {{ s.Status_Stok }}">{{ s.Status_Stok }}</span></td></tr>
+  {% else %}<tr><td colspan="5" class="muted">Semua stok aman.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+<p><a class="btn light small" href="{{ url_for('stok') }}">Kelola stok</a></p>
+
+<h2>Transaksi yang masih berstatus Process</h2>
+<div class="scroll"><table>
+  <thead><tr><th>No. Nota</th><th>Waktu</th><th>Pelanggan</th><th>SPBU</th><th>Total</th></tr></thead>
+  <tbody>
+  {% for t in proses %}
+    <tr><td><a href="{{ url_for('nota', tid=t.ID_Transaksi) }}">{{ t.No_Nota }}</a></td><td>{{ t.Tgl_Transaksi }}</td>
+        <td>{{ t.Nama_Lengkap }}</td><td>{{ t.Nama_SPBU }}</td><td>{{ t.Total_Harga|rp }}</td></tr>
+  {% else %}<tr><td colspan="5" class="muted">Tidak ada.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

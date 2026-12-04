@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block judul %}Transaksi Pembelian BBM{% endblock %}
+{% block isi %}
+{% set proses = t.ID_Status == 'STS-1' %}
+<div class="box">
+  <h2 style="margin-top:0">Nota {{ t.No_Nota }} <span class="badge {{ t.Nama_Status }}">{{ t.Nama_Status }}</span></h2>
+  <p>{{ t.Nama_SPBU }} – {{ t.Alamat_Lengkap }}<br>
+     Waktu: {{ t.Tgl_Transaksi }} · Pelanggan: {{ t.ID_Pelanggan }} – {{ t.Nama_Lengkap }} · Dilayani: {{ t.Nama_Staff }}<br>
+     <span class="muted">Dibuat {{ t.Create_dt }} oleh {{ t.Create_by }}{% if t.Upd_dt %} · diubah {{ t.Upd_dt }} oleh {{ t.Upd_by }}{% endif %}</span></p>
+  <div class="scroll"><table>
+    <thead><tr><th>No. Plat</th><th>Jenis</th><th>Bensin</th><th>Liter</th><th>Harga/L</th><th>Subtotal</th>{% if proses %}<th>Ubah liter</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for d in det %}
+      <tr><td>{{ d.No_Plat }}</td><td>{{ d.Jenis_Kendaraan }}</td><td>{{ d.Nama_Bensin }}</td>
+          <td>{{ d.Qty_Liter }}</td><td>{{ d.Harga_Satuan|rp }}</td><td>{{ d.Subtotal|rp }}</td>
+          {% if proses %}
+          <td><form method="post" action="{{ url_for('transaksi') }}" class="inline">
+            <input type="hidden" name="aksi" value="ubah_liter">
+            <input type="hidden" name="ID_Transaksi" value="{{ t.ID_Transaksi }}">
+            <input type="hidden" name="No_Plat" value="{{ d.No_Plat }}">
+            <input type="hidden" name="ID_Bensin" value="{{ d.ID_Bensin }}">
+            <input name="Qty_Liter" size="5" value="{{ d.Qty_Liter }}"> <button class="small">Simpan</button>
+          </form></td>
+          {% endif %}
+      </tr>
+    {% endfor %}
+      <tr><th colspan="5" style="text-align:right">Total</th><th>{{ t.Total_Harga|rp }}</th>{% if proses %}<th></th>{% endif %}</tr>
+    </tbody>
+  </table></div>
+  <p><a class="btn light" href="{{ url_for('transaksi') }}">Kembali ke daftar</a></p>
+</div>
+{% endblock %}
